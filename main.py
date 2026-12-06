@@ -3,7 +3,7 @@ def m(x):
  s=sorted(x);n=len(s)
  return s[n//2]if n%2 else(s[n//2-1]+s[n//2])/2
 def g(t,v):
- n=len(t);a=[i for i in range(n)if v[i]>3*min(v)]
+ n=len(t);c=3*min(v);a=[i for i in range(n)if v[i]>c]
  if len(a)<15:a=range(n)
  T=[t[i]for i in a];V=[v[i]for i in a];k=len(T)
  if k<15 or T[-1]-T[0]<14:return"insufficient_data",None
