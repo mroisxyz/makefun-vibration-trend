@@ -16,11 +16,9 @@ def g(t,v):
  else:l="step_stable";z=L+.5*(U-L)
  j=E.index(X);i=j
  while i and E[i-1]>z:i-=1
- o=T[i]
- P=[x for x in T if x<o];R=[x for x in T if x>=o]
- if len(R)<=5 and P and T[-1]-(P[-1]+R[0])/2<7:return"insufficient_data",None
+ o=T[i];b=sum(x<o for x in T);P=T[:b];R=T[b:]
  if len(P)<6 or o-T[0]<10 or len(R)<7 or T[-1]-o<14:return"insufficient_data",None
- return l,round(o,4)
+ return l,o
 d=os.environ.get("MAKEFUN_INPUT_DIR","/input");o=os.environ.get("MAKEFUN_OUTPUT_DIR","/output");os.makedirs(o,exist_ok=True)
 for f in os.listdir(d):
  if f[-3:]==".in":
