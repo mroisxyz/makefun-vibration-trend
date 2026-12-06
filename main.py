@@ -1,27 +1,17 @@
-import json,math,os
-from bisect import bisect_left
+import json,os
 from statistics import median as m
-def g(t,v):
- n=len(t);c=3*min(v);a=[i for i in range(n)if v[i]>c]
- if len(a)<15:a=range(n)
- T=[t[i]for i in a];V=[v[i]for i in a];k=len(T);Z="insufficient_data",None
- if k<15 or T[-1]-T[0]<14:return Z
- Y=[math.log(x)for x in V]
- E=[m(Y[max(0,i-4):i+5])for i in range(k)]
- L=min(E[:6]);X=max(E);d=X-L
- if d<.13:return"no_change",None
- q=max(2,k//5);U=m(E[-q:])
- if X-U<.3*d:
-  r=E[-1]-E[-q]>d*(T[-1]-T[-q])/(T[-1]-T[0]);l="sustained_rise"if r else"step_stable";p=L+(.15 if r else .6)*d
- else:l="spike_recovery";p=L+.5*(U-L)
- i=E.index(X)
- while i and E[i-1]>p:i-=1
- o=T[i];b=bisect_left(T,o)
- if b<6 or o-T[0]<10 or k-b<7 or T[-1]-o<14:return Z
- return l,o
-d=os.environ.get("MAKEFUN_INPUT_DIR","/input");o=os.environ.get("MAKEFUN_OUTPUT_DIR","/output");os.makedirs(o,exist_ok=True)
-for f in os.listdir(d):
- if f[-3:]==".in":
-  j=json.loads(open(d+"/"+f,encoding="utf-8").readline());t=j["timestamps"];v=j["values"]
-  z=dict(label="insufficient_data",onset_time=None)if not t or len(t)!=len(v)else dict(zip(("label","onset_time"),g(t,v)))
-  open(o+"/"+f[:-3]+".out","w").write(json.dumps(z,separators=(",",":")))
+d=os.getenv("MAKEFUN_INPUT_DIR","/input");o=os.getenv("MAKEFUN_OUTPUT_DIR","/output")
+for f in os.scandir(d):
+ j=json.load(open(f));t=j["timestamps"];v=j["values"];z=min(.3,m(v)*.4)
+ a=[(x,y)for x,y in zip(t,v)if y>z];T=[p[0]for p in a];V=[p[1]for p in a];n=len(T)
+ l="insufficient_data";q=None
+ if n>=15 and T[-1]-T[0]>=14:
+  e=[sorted(V[max(0,i-2):i+3])[-2]for i in range(n)];b=m(e[:n//2]);u=m(e[-5:]);x=max(e)
+  if u<x*.75:l="spike_recovery"
+  elif u>m(e[-max(10,n//4):-5])*1.15:l="sustained_rise"
+  else:l="step_stable"
+  h=[i for i in range(6,n-2)if T[i]-T[0]>=10 and min(e[i:i+3])>b*(1.3 if l=="sustained_rise" else 1.15)]
+  if h:
+   i=max(i for i in h if e[i-1]<=b*1.15)if l=="step_stable"else h[0];q=(T[i-1]+T[i])/2
+  else:l="no_change"
+ open(o+"/"+f.name[:-3]+".out","w").write(json.dumps(dict(label=l,onset_time=q)))
