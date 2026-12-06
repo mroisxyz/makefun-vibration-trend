@@ -1,23 +1,23 @@
 import json,math,os
-def m(x):
- s=sorted(x);n=len(s)
- return s[n//2]if n%2 else(s[n//2-1]+s[n//2])/2
+from bisect import bisect_left
+from statistics import median as m
 def g(t,v):
  n=len(t);c=3*min(v);a=[i for i in range(n)if v[i]>c]
  if len(a)<15:a=range(n)
- T=[t[i]for i in a];V=[v[i]for i in a];k=len(T)
- if k<15 or T[-1]-T[0]<14:return"insufficient_data",None
+ T=[t[i]for i in a];V=[v[i]for i in a];k=len(T);Z="insufficient_data",None
+ if k<15 or T[-1]-T[0]<14:return Z
  Y=[math.log(x)for x in V]
  E=[m(Y[max(0,i-4):i+5])for i in range(k)]
- L=m(E[:6]);q=max(2,k//10);U=m(E[-q:]);X=max(E);d=X-L
- if d<.15:return"no_change",None
- if X-max(L,U)>.25 and U-L<.65*(X-L):l="spike_recovery";z=max(L,U)+.2*(X-max(L,U))
- elif U-m(E[-2*q:-q])>.12*d and X-U<.25*d:l="sustained_rise";z=L+.12*d
- else:l="step_stable";z=L+.5*(U-L)
- j=E.index(X);i=j
- while i and E[i-1]>z:i-=1
- o=T[i];b=sum(x<o for x in T);P=T[:b];R=T[b:]
- if len(P)<6 or o-T[0]<10 or len(R)<7 or T[-1]-o<14:return"insufficient_data",None
+ L=min(E[:6]);X=max(E);d=X-L
+ if d<.13:return"no_change",None
+ q=max(2,k//5);U=m(E[-q:])
+ if X-U<.3*d:
+  r=E[-1]-E[-q]>d*(T[-1]-T[-q])/(T[-1]-T[0]);l="sustained_rise"if r else"step_stable";p=L+(.15 if r else .6)*d
+ else:l="spike_recovery";p=L+.5*(U-L)
+ i=E.index(X)
+ while i and E[i-1]>p:i-=1
+ o=T[i];b=bisect_left(T,o)
+ if b<6 or o-T[0]<10 or k-b<7 or T[-1]-o<14:return Z
  return l,o
 d=os.environ.get("MAKEFUN_INPUT_DIR","/input");o=os.environ.get("MAKEFUN_OUTPUT_DIR","/output");os.makedirs(o,exist_ok=True)
 for f in os.listdir(d):
